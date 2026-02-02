@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🎰 Vòng Xoay May Mắn</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            padding: 20px 10px;
+            overflow-x: hidden;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        @media (min-width: 768px) {
+            .content-wrapper {
+                grid-template-columns: 1fr 400px;
+            }
+        }
+
+        .left-section {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            animation: fadeInUp 1s ease-out;
+        }
+
+        .wheel-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 100%;
+        }
+
+        .wheel {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow:
+                0 10px 40px rgba(0, 0, 0, 0.3),
+                0 0 0 15px rgba(255, 255, 255, 0.1),
+                0 0 0 20px rgba(255, 255, 255, 0.05);
+            transition: transform 4s cubic-bezier(0.25, 0.1, 0.25, 1);
+            overflow: hidden;
+        }
+
+        .wheel.spinning {
+            transition: transform 4s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+        }
+
+        .wheel-segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: 100% 100%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: 10px 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .segment-text {
+            font-size: clamp(0.5rem, 1.5vw, 0.7rem);
+            font-weight: 600;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 80%;
+        }
+
+        .wheel-center {
+            position: absolute;
+            width: 25%;
+            height: 25%;
+            top: 37.5%;
+            left: 37.5%;
+            background: radial-gradient(circle, #fff 0%, #f8f9fa 100%);
+            border-radius: 50%;
+            box-shadow:
+                0 0 20px rgba(255, 255, 255, 0.8),
+                inset 0 2px 10px rgba(0, 0, 0, 0.2);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.5rem, 4vw, 2.5rem);
+        }
+
+        .pointer {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 40px solid #ff4757;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+            z-index: 20;
+            animation: bounce 1s infinite ease-in-out;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateX(-50%) translateY(0);
+            }
+
+            50% {
+                transform: translateX(-50%) translateY(-10px);
+            }
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .btn {
+            padding: 18px 30px;
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-spin {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-spin:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-spin:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-spin:disabled {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .dish-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-add {
+            flex: 1;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #2c3e50;
+        }
+
+        .btn-add:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(168, 237, 234, 0.4);
+        }
+
+        .btn-remove {
+            flex: 1;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #2c3e50;
+        }
+
+        .btn-remove:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(252, 182, 159, 0.4);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+            font-size: clamp(1rem, 3vw, 1.1rem);
+            line-height: 1.6;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.5s ease;
+        }
+
+        .result.show {
+            opacity: 1;
+            transform: scale(1);
+            animation: resultPop 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes resultPop {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .result-dish {
+            font-size: clamp(1.5rem, 5vw, 2rem);
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-english {
+            font-style: italic;
+            opacity: 0.9;
+        }
+
+        .dish-count {
+            text-align: center;
+            color: white;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px 20px;
+            border-radius: 30px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .dish-list-panel {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: fadeInRight 1s ease-out;
+            max-height: 800px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dish-list-panel h2 {
+            color: white;
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .dish-list-container {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .dish-item-display {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            color: white;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .dish-item-display:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(5px);
+        }
+
+        .dish-item-display.selected {
+            background: rgba(255, 215, 0, 0.3);
+            border: 2px solid rgba(255, 215, 0, 0.6);
+            transform: scale(1.05);
+        }
+
+        .dish-name-vi {
+            font-weight: 600;
+            font-size: clamp(0.9rem, 2vw, 1rem);
+            margin-bottom: 4px;
+        }
+
+        .dish-name-en {
+            font-size: clamp(0.75rem, 1.8vw, 0.85rem);
+            opacity: 0.8;
+            font-style: italic;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-size: clamp(1.3rem, 4vw, 1.8rem);
+        }
+
+        .dish-input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .dish-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-modal {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-cancel {
+            background: #e0e0e0;
+            color: #2c3e50;
+        }
+
+        .btn-modal:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .dish-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+        }
+
+        .dish-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        .dish-item:hover {
+            background: #e9ecef;
+        }
+
+        .dish-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="main-container">
+        <h1>🎰 Vòng Xoay May Mắn</h1>
+
+        <div class="content-wrapper">
+            <div class="left-section">
+                <div class="wheel-container">
+                    <div class="pointer"></div>
+                    <div class="wheel-wrapper">
+                        <div class="wheel" id="wheel">
+                            <!-- Segments will be generated by JavaScript -->
+                            <div class="wheel-center">�</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-spin" id="spinBtn">🎯 Quay Ngay!</button>
+                    <div class="dish-buttons">
+                        <button class="btn btn-add" id="addBtn">➕ Thêm Món</button>
+                        <button class="btn btn-remove" id="removeBtn">➖ Bớt Món</button>
+                    </div>
+                    <div class="dish-count" id="dishCount">📊 Số món: 52</div>
+                </div>
+
+                <div class="result" id="result">
+                    <div class="result-dish" id="resultDish"></div>
+                    <div class="result-english" id="resultEnglish"></div>
+                </div>
+            </div>
+
+            <div class="dish-list-panel">
+                <h2>📋 Danh Sách Món Ăn</h2>
+                <div class="dish-list-container" id="dishListDisplay">
+                    <!-- Dish items will be generated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Dish Modal -->
+    <div class="modal" id="addModal">
+        <div class="modal-content">
+            <h2>➕ Thêm Món Ăn Mới</h2>
+            <input type="text" class="dish-input" id="newDishVi" placeholder="Tên món (Tiếng Việt)">
+            <input type="text" class="dish-input" id="newDishEn" placeholder="Tên món (English)">
+            <div class="modal-buttons">
+                <button class="btn-modal btn-confirm" id="confirmAdd">Thêm</button>
+                <button class="btn-modal btn-cancel" id="cancelAdd">Hủy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Remove Dish Modal -->
+    <div class="modal" id="removeModal">
+        <div class="modal-content">
+            <h2>➖ Chọn Món Cần Xóa</h2>
+            <div class="dish-list" id="dishList"></div>
+            <div class="modal-buttons">
+                <button class="btn-modal btn-confirm" id="confirmRemove">Xóa</button>
+                <button class="btn-modal btn-cancel" id="cancelRemove">Hủy</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize dishes data
+        let dishes = [
+            // Spade - Hồn Nước
+            { vi: "Phở bò", en: "Pho Bo - Beef Noodle Soup" },
+            { vi: "Phở gà", en: "Pho Ga - Chicken Noodle Soup" },
+            { vi: "Bún bò Huế", en: "Bun Bo Hue - Spicy Beef Noodle Soup" },
+            { vi: "Bún riêu cua", en: "Bun Rieu - Crab Tomato Noodle Soup" },
+            { vi: "Bún thang", en: "Bun Thang - Hanoi Chicken Noodle Soup" },
+            { vi: "Bún mọc", en: "Bun Moc - Pork Ball Noodle Soup" },
+            { vi: "Hủ tiếu Nam Vang", en: "Hu Tieu Nam Vang - Cambodian Style Noodle Soup" },
+            { vi: "Bánh canh cua", en: "Banh Canh Cua - Crab Thick Noodle Soup" },
+            { vi: "Miến lươn", en: "Mien Luon - Eel Glass Noodle Soup" },
+            { vi: "Bún cá cay", en: "Bun Ca Cay - Spicy Fish Noodle Soup" },
+            { vi: "Bún mắm", en: "Bun Mam - Fermented Fish Noodle Soup" },
+            { vi: "Bò kho", en: "Bo Kho - Vietnamese Beef Stew" },
+            { vi: "Canh chua cá lóc", en: "Canh Chua Ca Loc - Sour Soup with Snakehead Fish" },
+            // Club - Nét Gói
+            { vi: "Gỏi cuốn", en: "Goi Cuon - Fresh Spring Rolls" },
+            { vi: "Bánh chưng", en: "Banh Chung - Sticky Rice Cake" },
+            { vi: "Bánh tét", en: "Banh Tet - Cylindrical Sticky Rice Cake" },
+            { vi: "Bánh xèo", en: "Banh Xeo - Vietnamese Crispy Pancake" },
+            { vi: "Bánh khọt", en: "Banh Khot - Mini Crispy Pancakes" },
+            { vi: "Bánh cuốn", en: "Banh Cuon - Steamed Rice Rolls" },
+            { vi: "Nem nướng", en: "Nem Nuong - Grilled Pork Sausage" },
+            { vi: "Bánh bèo", en: "Banh Beo - Steamed Rice Cakes" },
+            { vi: "Bánh bột lọc", en: "Banh Bot Loc - Tapioca Dumplings" },
+            { vi: "Bánh nậm", en: "Banh Nam - Flat Steamed Rice Dumplings" },
+            { vi: "Bánh ít trần", en: "Banh It Tran - Sticky Rice Dumplings" },
+            { vi: "Bánh giầy", en: "Banh Giay - Round Sticky Rice Cake" },
+            { vi: "Bò lá lốt", en: "Bo La Lot - Beef in Betel Leaves" },
+            // Diamond - Cơm Nhà
+            { vi: "Cơm tấm", en: "Com Tam - Broken Rice" },
+            { vi: "Cơm gà Hội An", en: "Com Ga Hoi An - Hoi An Chicken Rice" },
+            { vi: "Bún chả", en: "Bun Cha - Grilled Pork with Noodles" },
+            { vi: "Bún đậu mắm tôm", en: "Bun Dau Mam Tom - Tofu Noodles with Shrimp Paste" },
+            { vi: "Bún thịt nướng", en: "Bun Thit Nuong - Grilled Pork Noodles" },
+            { vi: "Mì Quảng", en: "Mi Quang - Quang Noodle" },
+            { vi: "Cơm hến", en: "Com Hen - Baby Clam Rice" },
+            { vi: "Cơm lam", en: "Com Lam - Bamboo Tube Rice" },
+            { vi: "Thịt kho tàu", en: "Thit Kho Tau - Braised Pork with Eggs" },
+            { vi: "Cá kho tộ", en: "Ca Kho To - Caramelized Fish in Clay Pot" },
+            { vi: "Gà kho gừng", en: "Ga Kho Gung - Ginger Braised Chicken" },
+            { vi: "Vịt nấu chao", en: "Vit Nau Chao - Duck in Fermented Tofu" },
+            { vi: "Sườn xào chua ngọt", en: "Suon Xao Chua Ngot - Sweet Sour Spare Ribs" },
+            // Heart - Quà Quê
+            { vi: "Bánh mì thịt", en: "Banh Mi Thit - Vietnamese Baguette Sandwich" },
+            { vi: "Bánh mì que", en: "Banh Mi Que - Vietnamese Bread Stick" },
+            { vi: "Bánh tráng trộn", en: "Banh Trang Tron - Mixed Rice Paper Salad" },
+            { vi: "Bánh tráng nướng", en: "Banh Trang Nuong - Grilled Rice Paper" },
+            { vi: "Ốc len xào dừa", en: "Oc Len Xao Dua - Snails in Coconut" },
+            { vi: "Phá lấu", en: "Pha Lau - Braised Organ Meat" },
+            { vi: "Hột vịt lộn", en: "Hot Vit Lon - Balut" },
+            { vi: "Nem chua", en: "Nem Chua - Fermented Pork Roll" },
+            { vi: "Chả cá Lã Vọng", en: "Cha Ca La Vong - Turmeric Fish with Dill" },
+            { vi: "Xôi xéo", en: "Xoi Xeo - Mung Bean Sticky Rice" },
+            { vi: "Xôi gấc", en: "Xoi Gac - Red Sticky Rice" },
+            { vi: "Chè ba màu", en: "Che Ba Mau - Three Color Dessert" },
+            { vi: "Bánh bò thốt nốt", en: "Banh Bo Thot Not - Palm Sugar Sponge Cake" }
+        ];
+
+        const colors = [
+            '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8',
+            '#F7DC6F', '#BB8FCE', '#85C1E2', '#F8B739', '#52B788',
+            '#FF8B94', '#A8DADC', '#E9C46A', '#F4A261', '#E76F51',
+            '#2A9D8F', '#E63946', '#F77F00', '#06AED5', '#073B4C',
+            '#FFC6FF', '#BDB2FF', '#A0C4FF', '#CAFFBF', '#FDFFB6',
+            '#FFD6A5', '#FFFFFC', '#9BF6FF', '#BDB2FF', '#FFC6FF'
+        ];
+
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spinBtn');
+        const resultDiv = document.getElementById('result');
+        const resultDish = document.getElementById('resultDish');
+        const resultEnglish = document.getElementById('resultEnglish');
+        const dishCount = document.getElementById('dishCount');
+        const dishListDisplay = document.getElementById('dishListDisplay');
+
+        const addBtn = document.getElementById('addBtn');
+        const removeBtn = document.getElementById('removeBtn');
+        const addModal = document.getElementById('addModal');
+        const removeModal = document.getElementById('removeModal');
+
+        let isSpinning = false;
+        let currentRotation = 0;
+        let selectedIndex = -1;
+
+        function generateWheelSegments() {
+            // Remove old segments (keep center)
+            const existingSegments = wheel.querySelectorAll('.wheel-segment');
+            existingSegments.forEach(seg => seg.remove());
+
+            const totalDishes = dishes.length;
+            const anglePerSegment = 360 / totalDishes;
+
+            dishes.forEach((dish, index) => {
+                const segment = document.createElement('div');
+                segment.className = 'wheel-segment';
+
+                const rotation = anglePerSegment * index;
+                segment.style.transform = `rotate(${rotation}deg) skew(${90 - anglePerSegment}deg)`;
+                segment.style.background = colors[index % colors.length];
+
+                const text = document.createElement('div');
+                text.className = 'segment-text';
+                text.textContent = dish.vi;
+                text.style.transform = `skew(${-(90 - anglePerSegment)}deg) rotate(${anglePerSegment / 2}deg)`;
+
+                segment.appendChild(text);
+                wheel.appendChild(segment);
+            });
+
+            // Move center to the end to keep it on top
+            const center = wheel.querySelector('.wheel-center');
+            wheel.appendChild(center);
+        }
+
+        function updateDishList() {
+            dishListDisplay.innerHTML = '';
+            dishes.forEach((dish, index) => {
+                const dishItem = document.createElement('div');
+                dishItem.className = 'dish-item-display';
+                if (index === selectedIndex) {
+                    dishItem.classList.add('selected');
+                }
+                dishItem.innerHTML = `
+                    <div class="dish-name-vi">${index + 1}. ${dish.vi}</div>
+                    <div class="dish-name-en">${dish.en}</div>
+                `;
+                dishListDisplay.appendChild(dishItem);
+            });
+        }
+
+        function updateDishCount() {
+            dishCount.textContent = `📊 Số món: ${dishes.length}`;
+        }
+
+        function updateAll() {
+            generateWheelSegments();
+            updateDishList();
+            updateDishCount();
+        }
+
+        function spin() {
+            if (isSpinning || dishes.length === 0) return;
+
+            isSpinning = true;
+            spinBtn.disabled = true;
+            resultDiv.classList.remove('show');
+            selectedIndex = -1;
+            updateDishList();
+
+            // Random selection
+            const randomIndex = Math.floor(Math.random() * dishes.length);
+            const selectedDish = dishes[randomIndex];
+
+            // Calculate rotation
+            const anglePerSegment = 360 / dishes.length;
+            const targetAngle = randomIndex * anglePerSegment;
+            const spins = 5; // Number of full rotations
+            const finalRotation = currentRotation + (360 * spins) + (360 - targetAngle) + (anglePerSegment / 2);
+
+            wheel.style.transform = `rotate(${finalRotation}deg)`;
+            currentRotation = finalRotation % 360;
+            wheel.classList.add('spinning');
+
+            // Show result after animation
+            setTimeout(() => {
+                wheel.classList.remove('spinning');
+                resultDish.textContent = `🎉 ${selectedDish.vi}`;
+                resultEnglish.textContent = selectedDish.en;
+                resultDiv.classList.add('show');
+                selectedIndex = randomIndex;
+                updateDishList();
+                isSpinning = false;
+                spinBtn.disabled = false;
+            }, 4000);
+        }
+
+        spinBtn.addEventListener('click', spin);
+
+        // Add dish functionality
+        addBtn.addEventListener('click', () => {
+            addModal.classList.add('show');
+            document.getElementById('newDishVi').value = '';
+            document.getElementById('newDishEn').value = '';
+        });
+
+        document.getElementById('confirmAdd').addEventListener('click', () => {
+            const viName = document.getElementById('newDishVi').value.trim();
+            const enName = document.getElementById('newDishEn').value.trim();
+
+            if (viName && enName) {
+                dishes.push({ vi: viName, en: enName });
+                updateAll();
+                addModal.classList.remove('show');
+            } else {
+                alert('Vui lòng nhập đầy đủ tên món!');
+            }
+        });
+
+        document.getElementById('cancelAdd').addEventListener('click', () => {
+            addModal.classList.remove('show');
+        });
+
+        // Remove dish functionality
+        removeBtn.addEventListener('click', () => {
+            const dishList = document.getElementById('dishList');
+            dishList.innerHTML = '';
+
+            dishes.forEach((dish, index) => {
+                const dishItem = document.createElement('div');
+                dishItem.className = 'dish-item';
+                dishItem.innerHTML = `
+                    <span>${dish.vi}</span>
+                    <input type="checkbox" data-index="${index}">
+                `;
+                dishList.appendChild(dishItem);
+            });
+
+            removeModal.classList.add('show');
+        });
+
+        document.getElementById('confirmRemove').addEventListener('click', () => {
+            const checkboxes = document.querySelectorAll('#dishList input[type="checkbox"]:checked');
+            const indicesToRemove = Array.from(checkboxes).map(cb => parseInt(cb.dataset.index));
+
+            if (indicesToRemove.length === 0) {
+                removeModal.classList.remove('show');
+                return;
+            }
+
+            // Remove from highest index to lowest to avoid index shifting issues
+            indicesToRemove.sort((a, b) => b - a).forEach(index => {
+                dishes.splice(index, 1);
+            });
+
+            selectedIndex = -1;
+            updateAll();
+            removeModal.classList.remove('show');
+        });
+
+        document.getElementById('cancelRemove').addEventListener('click', () => {
+            removeModal.classList.remove('show');
+        });
+
+        // Close modal when clicking outside
+        [addModal, removeModal].forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('show');
+                }
+            });
+        });
+
+        // Initialize
+        updateAll();
+    </script>
+</body>
+
+</html>
